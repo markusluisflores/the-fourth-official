@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { AskEmptyState } from "@/components/AskEmptyState";
 import { AskForm } from "@/components/AskForm";
 import { CardBadge } from "@/components/CardBadge";
 import { GlassBox } from "@/components/GlassBox";
@@ -47,6 +48,8 @@ export default function AskPage() {
         </div>
         <RemainingBadge remaining={state.remaining} />
       </header>
+
+      {state.phase === "idle" && <AskEmptyState onExampleClick={ask} />}
 
       <AskForm
         busy={busy}
