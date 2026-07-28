@@ -214,15 +214,28 @@ handoff rule (`ui-ux-pro-max` is research-time only).
 
 ## 6. Testing
 
-- Unit test: `AskForm` clears its input value after `onAsk` is called.
-- Unit test: the example-question block does not render once `history`
-  is non-empty (i.e., after the first archived entry exists).
-- Unit test or component-level check: the question label renders for each
-  non-idle `AskState.phase` value, sourced from `state.question`.
-- Manual/local click-test: gate screen copy, ask-screen empty state
-  (tagline + 3 chips, including auto-submit-on-click), and the live
-  question label across a normal ruling, a refusal, and a rate-limited
-  response.
+No new automated tests. This project has no component-testing
+infrastructure — `vitest.config.ts` only globs `tests/**/*.test.ts`, with
+no jsdom/happy-dom environment and no `@testing-library/react` — and none
+of the existing components with real behavior (`GateForm`, `HistoryList`,
+`RulingCard`, `CardBadge`) have unit tests; only pure `.ts` logic
+(`askReducer`, `lib/` functions) gets Vitest coverage. Nothing in this
+feature introduces new pure logic worth extracting — the two new
+conditionals (`state.phase === "idle"` for the empty state, `state.phase
+!== "idle"` for the question label) are trivial and read directly in JSX.
+Consistent with existing project convention, verification is manual
+click-testing in the dev server per global CLAUDE.md's UI-testing
+instruction:
+
+- Gate screen copy renders correctly.
+- Ask-screen empty state shows the tagline + 3 example chips; clicking a
+  chip fills and auto-submits.
+- The empty-state block disappears the instant a question is submitted
+  (not just once it's archived).
+- `AskForm`'s input clears immediately on submit, across all entry paths
+  (typed question, example-chip click).
+- The "YOUR QUESTION" label appears above `RulingCard` for a normal
+  ruling, a refusal, a rate-limited response, and a gated response.
 
 ## Decisions
 
