@@ -87,7 +87,7 @@ git commit -m "feat: add football-explicit context to gate screen copy (#98)"
 ### Task 2: Clear AskForm's input on submit
 
 **Files:**
-- Modify: `components/AskForm.tsx:17-21`
+- Modify: `components/AskForm.tsx:18-21`
 
 **Interfaces:**
 - Consumes: nothing new — uses the existing `onAsk` prop and local
@@ -277,8 +277,10 @@ above the input form. Click one example button and confirm: it submits
 immediately (no need to press "Ask"), the tagline/examples block
 disappears as soon as submission starts (not after it finishes), and the
 "YOUR QUESTION" label from Task 3 shows the clicked example's text.
-Refresh the page and confirm the empty state reappears (client-side state
-reset, matching `glassOpen`'s existing per-visit behavior).
+Refresh the page and confirm the empty state reappears — the same
+end-user effect as `glassOpen`'s existing per-visit reset, though the
+mechanism differs (`glassOpen` is a user-togglable boolean; this is
+`state.phase` resetting to `"idle"` on remount).
 
 - [ ] **Step 4: Commit**
 

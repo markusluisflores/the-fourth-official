@@ -144,9 +144,10 @@ the header and the form:
 └─────────────────────────────────────────┘
 ```
 
-- Clicking an example question fills the input and **auto-submits**
-  immediately (matches ChatGPT's starter-prompt behavior — fastest path to
-  seeing the app actually work).
+- Clicking an example question **auto-submits it immediately**, calling
+  `ask()` directly rather than going through `AskForm`'s own input state —
+  the input box itself is never visibly filled (matches ChatGPT's
+  starter-prompt behavior — fastest path to seeing the app actually work).
 - Chips are **stacked**, not wrapped inline pills, for tap-target clarity.
   The larger vertical footprint this costs on mobile is judged acceptable
   because it's paid once, not persistently: the whole block (tagline +
@@ -191,7 +192,7 @@ can be reached (`hooks/useAskStream.ts:17`). No new state is needed:
   question for archived entries regardless of outcome.
 - `AskForm`'s local `question` input state clears immediately when `onAsk`
   fires (optimistic — does not wait for a response), resetting the
-  character counter to `0/500` as a side effect of the same state change.
+  character counter to `0/300` as a side effect of the same state change.
 
 ## 5. Components touched
 
