@@ -59,6 +59,15 @@ export default function AskPage() {
       {state.phase === "refused" && <CardBadge kind="red" message={REFUSED_MESSAGE} />}
       {state.phase === "gated" && <p className="text-sm">{state.message}</p>}
 
+      {state.phase !== "idle" && (
+        <section>
+          <h2 className="text-xs font-semibold uppercase tracking-widest opacity-60">
+            Your question
+          </h2>
+          <p className="mt-2 text-sm opacity-80">{state.question}</p>
+        </section>
+      )}
+
       <RulingCard
         segments={state.segments}
         streaming={state.phase === "streaming"}
