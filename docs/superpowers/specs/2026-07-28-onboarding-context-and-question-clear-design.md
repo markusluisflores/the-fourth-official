@@ -195,7 +195,10 @@ can be reached (`hooks/useAskStream.ts:17`). No new state is needed:
 
 ## 5. Components touched
 
-- `app/gate/page.tsx` — one additional line of body copy.
+- `components/GateForm.tsx` — one additional line of body copy, after the
+  existing "This is a private demo." paragraph (`app/gate/page.tsx` itself
+  only renders `<GateForm />` plus the title/subtitle header — the body
+  copy lives inside the form component).
 - `app/page.tsx` — new tagline + example-question block (rendered only
   when `state.phase === "idle"` — the reducer's `reset` action exists but
   is never dispatched anywhere in the app, so phase never returns to idle
