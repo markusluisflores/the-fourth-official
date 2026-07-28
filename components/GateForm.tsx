@@ -46,7 +46,10 @@ export function GateForm() {
 
   return (
     <form onSubmit={submit} className="flex w-full max-w-sm flex-col gap-4">
-      <p className="text-sm text-foreground/70">This is a private demo.</p>
+      <p className="text-sm text-foreground/70">
+        This is a private demo of an AI Q&A tool for football rules — every answer cites the exact
+        law passage.
+      </p>
       <div className="flex flex-col gap-1.5">
         <label htmlFor={passwordId} className="text-sm font-medium">
           Password
