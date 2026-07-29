@@ -43,18 +43,23 @@ export default function AskPage() {
   // Move focus to the "You asked" section whenever a new question is
   // submitted, so clicking an example chip (which unmounts the button that
   // had focus) doesn't leave focus stranded on <body>. Keyed on
-  // state.question specifically so this fires once per new question, not on
-  // every phase transition within the same question's lifecycle.
+  // state.submitSeq — a counter incremented on every "submit" dispatch
+  // regardless of question text — rather than state.question: React compares
+  // deps by value, so keying on state.question alone silently skipped this
+  // effect when a visitor resubmitted the exact same question text (e.g.
+  // retrying after a rate_limited/request_failed outcome), since the string
+  // was unchanged. submitSeq always changes on submit, so this fires once per
+  // submission, including identical-text retries.
   useEffect(() => {
     if (state.phase !== "idle") questionSectionRef.current?.focus();
     // state.phase is read above but deliberately excluded below: phase and
-    // question always change together on submit (the reducer's "submit"
-    // case sets both in one dispatch), so keying only on state.question
-    // already fires this once per new question without re-running on later
+    // submitSeq always change together on submit (the reducer's "submit"
+    // case sets both in one dispatch), so keying only on state.submitSeq
+    // already fires this once per new submission without re-running on later
     // phase transitions (submitting -> streaming -> completed) within that
     // same question.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [state.question]);
+  }, [state.submitSeq]);
 
   return (
     <main className="mx-auto flex min-h-dvh w-full max-w-2xl flex-col gap-6 px-6 py-8">
