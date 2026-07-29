@@ -26,6 +26,7 @@ export default function AskPage() {
   // case always spreads a fresh initialAskState), so this still archives
   // both instead of silently dropping the second one.
   const lastArchived = useRef<AskState | null>(null);
+  const questionSectionRef = useRef<HTMLElement>(null);
 
   const busy = state.phase === "submitting" || state.phase === "streaming";
   const isTerminal = (TERMINAL as readonly string[]).includes(state.phase);
@@ -38,6 +39,15 @@ export default function AskPage() {
     lastArchived.current = state;
     setHistory((h) => [{ question: state.question, state }, ...h]);
   }, [isTerminal, state]);
+
+  // Move focus to the "You asked" section whenever a new question is
+  // submitted, so clicking an example chip (which unmounts the button that
+  // had focus) doesn't leave focus stranded on <body>. Keyed on
+  // state.question specifically so this fires once per new question, not on
+  // every phase transition within the same question's lifecycle.
+  useEffect(() => {
+    if (state.phase !== "idle") questionSectionRef.current?.focus();
+  }, [state.question]);
 
   return (
     <main className="mx-auto flex min-h-dvh w-full max-w-2xl flex-col gap-6 px-6 py-8">
@@ -58,7 +68,7 @@ export default function AskPage() {
       />
 
       {state.phase !== "idle" && (
-        <section>
+        <section ref={questionSectionRef} tabIndex={-1} aria-live="polite">
           <h2 className="text-xs font-semibold uppercase tracking-widest opacity-60">You asked</h2>
           <p className="mt-2 text-sm opacity-80">{state.question}</p>
         </section>
