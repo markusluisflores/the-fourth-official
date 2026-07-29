@@ -18,7 +18,7 @@ export function AskEmptyState({ onExampleClick }: { onExampleClick: (question: s
               <button
                 type="button"
                 onClick={() => onExampleClick(q)}
-                className="min-h-11 w-full rounded-md border border-foreground/20 px-3 text-left text-sm outline-none hover:border-accent hover:text-accent focus-visible:ring-2 focus-visible:ring-accent"
+                className="min-h-11 w-full cursor-pointer rounded-md border border-foreground/20 px-3 text-left text-sm outline-none hover:border-accent hover:text-accent focus-visible:ring-2 focus-visible:ring-accent"
               >
                 {q}
               </button>

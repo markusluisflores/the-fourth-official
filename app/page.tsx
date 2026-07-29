@@ -57,19 +57,17 @@ export default function AskPage() {
         onAsk={ask}
       />
 
+      {state.phase !== "idle" && (
+        <section>
+          <h2 className="text-xs font-semibold uppercase tracking-widest opacity-60">You asked</h2>
+          <p className="mt-2 text-sm opacity-80">{state.question}</p>
+        </section>
+      )}
+
       {state.phase === "limited" && <CardBadge kind="yellow" message={state.message ?? ""} />}
       {state.phase === "failed" && <CardBadge kind="red" message={state.message ?? ""} />}
       {state.phase === "refused" && <CardBadge kind="red" message={REFUSED_MESSAGE} />}
       {state.phase === "gated" && <p className="text-sm">{state.message}</p>}
-
-      {state.phase !== "idle" && (
-        <section>
-          <h2 className="text-xs font-semibold uppercase tracking-widest opacity-60">
-            Your question
-          </h2>
-          <p className="mt-2 text-sm opacity-80">{state.question}</p>
-        </section>
-      )}
 
       <RulingCard
         segments={state.segments}
