@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { AskEmptyState } from "@/components/AskEmptyState";
 import { AskForm } from "@/components/AskForm";
 import { CardBadge } from "@/components/CardBadge";
 import { GlassBox } from "@/components/GlassBox";
@@ -25,6 +26,7 @@ export default function AskPage() {
   // case always spreads a fresh initialAskState), so this still archives
   // both instead of silently dropping the second one.
   const lastArchived = useRef<AskState | null>(null);
+  const questionSectionRef = useRef<HTMLElement>(null);
 
   const busy = state.phase === "submitting" || state.phase === "streaming";
   const isTerminal = (TERMINAL as readonly string[]).includes(state.phase);
@@ -38,6 +40,27 @@ export default function AskPage() {
     setHistory((h) => [{ question: state.question, state }, ...h]);
   }, [isTerminal, state]);
 
+  // Move focus to the "You asked" section whenever a new question is
+  // submitted, so clicking an example chip (which unmounts the button that
+  // had focus) doesn't leave focus stranded on <body>. Keyed on
+  // state.submitSeq — a counter incremented on every "submit" dispatch
+  // regardless of question text — rather than state.question: React compares
+  // deps by value, so keying on state.question alone silently skipped this
+  // effect when a visitor resubmitted the exact same question text (e.g.
+  // retrying after a rate_limited/request_failed outcome), since the string
+  // was unchanged. submitSeq always changes on submit, so this fires once per
+  // submission, including identical-text retries.
+  useEffect(() => {
+    if (state.phase !== "idle") questionSectionRef.current?.focus();
+    // state.phase is read above but deliberately excluded below: phase and
+    // submitSeq always change together on submit (the reducer's "submit"
+    // case sets both in one dispatch), so keying only on state.submitSeq
+    // already fires this once per new submission without re-running on later
+    // phase transitions (submitting -> streaming -> completed) within that
+    // same question.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [state.submitSeq]);
+
   return (
     <main className="mx-auto flex min-h-dvh w-full max-w-2xl flex-col gap-6 px-6 py-8">
       <header className="flex items-baseline justify-between gap-4">
@@ -48,11 +71,26 @@ export default function AskPage() {
         <RemainingBadge remaining={state.remaining} />
       </header>
 
+      {state.phase === "idle" && <AskEmptyState onExampleClick={ask} />}
+
       <AskForm
         busy={busy}
         disabled={state.phase === "limited" && state.limitScope === "global"}
         onAsk={ask}
       />
+
+      {state.phase !== "idle" && (
+        // No aria-live here, unlike RulingCard's sibling section: this one
+        // also receives programmatic focus (see the effect above), and
+        // focus-based announcement plus aria-live on the same element
+        // double-reads in some screen readers (confirmed live with Windows
+        // Narrator). RulingCard's section never receives focus, so
+        // aria-live is its only announcement path and isn't redundant there.
+        <section ref={questionSectionRef} tabIndex={-1}>
+          <h2 className="text-xs font-semibold uppercase tracking-widest opacity-60">You asked</h2>
+          <p className="mt-2 text-sm opacity-80">{state.question}</p>
+        </section>
+      )}
 
       {state.phase === "limited" && <CardBadge kind="yellow" message={state.message ?? ""} />}
       {state.phase === "failed" && <CardBadge kind="red" message={state.message ?? ""} />}

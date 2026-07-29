@@ -135,6 +135,14 @@ describe("askReducer", () => {
     expect(s.segments).toEqual([]);
   });
 
+  it("increments submitSeq on every submit, even with identical question text", () => {
+    const s = run([
+      { type: "submit", question: "same question" },
+      { type: "submit", question: "same question" },
+    ]);
+    expect(s.submitSeq).toBe(2);
+  });
+
   it("reset returns to initial state but keeps remaining", () => {
     const s = run([
       { type: "submit", question: "q" },

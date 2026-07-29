@@ -17,7 +17,10 @@ export function AskForm({
     <form
       onSubmit={(e) => {
         e.preventDefault();
-        if (question.trim()) onAsk(question);
+        if (question.trim()) {
+          onAsk(question);
+          setQuestion("");
+        }
       }}
       className="flex flex-col gap-1"
     >

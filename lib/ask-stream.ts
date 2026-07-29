@@ -38,6 +38,7 @@ export interface CitedPassage {
 export interface AskState {
   phase: AskPhase;
   question: string;
+  submitSeq: number;
   segments: RulingSegment[];
   passages: CitedPassage[]; // ordered by passageNumber
   chunks: GlassChunk[]; // all retrieved (meta or gated payload)
@@ -81,6 +82,7 @@ export function historyEntryMessage(state: AskState): string | null {
 export const initialAskState: AskState = {
   phase: "idle",
   question: "",
+  submitSeq: 0,
   segments: [],
   passages: [],
   chunks: [],
@@ -97,6 +99,7 @@ export function askReducer(state: AskState, action: AskAction): AskState {
       return {
         ...initialAskState,
         remaining: state.remaining,
+        submitSeq: state.submitSeq + 1,
         phase: "submitting",
         question: action.question,
       };
