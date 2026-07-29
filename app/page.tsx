@@ -47,6 +47,13 @@ export default function AskPage() {
   // every phase transition within the same question's lifecycle.
   useEffect(() => {
     if (state.phase !== "idle") questionSectionRef.current?.focus();
+    // state.phase is read above but deliberately excluded below: phase and
+    // question always change together on submit (the reducer's "submit"
+    // case sets both in one dispatch), so keying only on state.question
+    // already fires this once per new question without re-running on later
+    // phase transitions (submitting -> streaming -> completed) within that
+    // same question.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [state.question]);
 
   return (
