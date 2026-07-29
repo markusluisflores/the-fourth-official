@@ -80,7 +80,13 @@ export default function AskPage() {
       />
 
       {state.phase !== "idle" && (
-        <section ref={questionSectionRef} tabIndex={-1} aria-live="polite">
+        // No aria-live here, unlike RulingCard's sibling section: this one
+        // also receives programmatic focus (see the effect above), and
+        // focus-based announcement plus aria-live on the same element
+        // double-reads in some screen readers (confirmed live with Windows
+        // Narrator). RulingCard's section never receives focus, so
+        // aria-live is its only announcement path and isn't redundant there.
+        <section ref={questionSectionRef} tabIndex={-1}>
           <h2 className="text-xs font-semibold uppercase tracking-widest opacity-60">You asked</h2>
           <p className="mt-2 text-sm opacity-80">{state.question}</p>
         </section>
